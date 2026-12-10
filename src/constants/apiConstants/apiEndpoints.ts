@@ -67,7 +67,7 @@ export const API_ENDPOINTS = {
     `/api/use-cases?filters[slug][$eq]=${slug}&populate[heroSection][populate]=*&populate[featureSection][populate]=*&populate[otherUsecases][populate]=*&populate[challengesSection][populate]=*&populate[solutionSection][populate]=*&populate[footerSection][populate]=*&populate[testimonialSection][populate]=*&populate[otherUsecasesTitleSection][populate]=*&populate[FeatureSectionTitle][populate]=*&populate[navbarCard][populate]=*`
   ),
   BLOG_DETAIL: (slug: string) => (
-    `/api/articles?filters[slug][$eq]=${slug}&populate[blogSection][populate]=*&populate=author&populate[articleTitle]=*`
+    `/api/articles?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`
   ),
   TESTIMONIAL_DETAIL: (slug: string) => (
     `/api/testimonials?filters[slug][$eq]=${slug}&populate=*`

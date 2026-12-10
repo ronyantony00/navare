@@ -21,6 +21,7 @@ const DetailPage = ({ blog, articles, blogMainTitle }: BlogDetailPageProps) => {
         description={blog?.description || ''}
         date={blog?.publishedOn || ''}
         author={typeof blog?.author === 'object' ? blog.author : undefined}
+        backgroundImage={blog?.blogCardBackgroundImage?.url}
       />
       <BlogDetailSection
         blog={blog}
