@@ -86,7 +86,7 @@
   --yh: calc(var(--ybus) - var(--hh) * 0.161); /* hub top: its first (top) blob is level with the main line */
   --yb: calc(var(--yr) + var(--gv)); /* Freight top: --gv under the row, like every other card */
   --sgap: 40px; /* extra space between the Container card and the Scanning card */
-  --sl: -100px; /* Scanning left */
+  --sl: -60px; /* Scanning left */
   --ys: calc(var(--ybus) + var(--gv) + var(--sgap)); /* Scanning top: --gv below the main line, plus --sgap */
   /* final card positions */
   --h2: 173px; /* height of a card with a 2-line description */
@@ -94,22 +94,21 @@
   --ct: calc(var(--yc) - 5px); /* Container top */
   --cr: calc(var(--cll) + var(--cw)); /* Container right edge */
   --trl: calc(var(--tl) + 124px); /* Transport left */
-  --trr: calc(var(--trl) + var(--cw)); /* Transport right edge */
   --ft: calc(var(--yb) + 18px); /* Freight top */
   /* line routing */
-  --yw: calc(var(--yh) - 22px); /* main line, just above the hub */
+  --yw: calc(var(--yh) - 59px); /* diamond row: both NavOne lines meet the diamond here */
   --yct: calc(var(--ct) + var(--h2) / 2); /* Container side centre */
   --ytm: calc(var(--h2) / 2); /* Transport side centre */
   --xc: calc(var(--cr) + (var(--cx) - var(--cr)) / 2); /* Container drop, midway to the badge line */
-  --xt: calc(var(--cx) + 46px); /* Transport drop onto the main line */
-  --xl2: calc(var(--trr) + var(--g)); /* right line, --g beyond Transport */
-  --yrow: calc(var(--h2) + 55px); /* row between Transport and Freight */
+  --xt: calc(var(--cx) + 100px); /* Transport's line: down this column, left of the card */
+  --yrow: var(--yw); /* Transport's line meets the diamond's right corner on the same row */
   --xs: calc(var(--sl) + 134px); /* Scanning line, up from its top edge */
-  --ym: calc(var(--yh) + var(--hh) * 0.505); /* hub middle blob centre */
+  --ym: calc(var(--ys) - var(--gl)); /* line above Scanning, into the hub's middle blob */
   --xfb: calc(var(--fl) + var(--cw) / 2); /* Freight bottom line, from the card's centre */
   --yfb: calc(var(--ft) + var(--h2)); /* Freight bottom edge */
-  --yu: calc(var(--yh) + var(--hh) + 28px); /* line under the hub */
-  --xb: calc(var(--cx) + 43px); /* up into the hub's bottom blob */
+  --gl: 32px; /* gap between a card edge and the line beside it: Scanning's line above its card, Freight's line below its card */
+  --yu: calc(var(--yfb) + var(--gl)); /* line under Freight */
+  --xb: var(--cx); /* up the hub's centre line into the bottom blob */
 
   position: relative;
   width: var(--w);
@@ -172,9 +171,8 @@
 }
 
 /* Routing (every line meets a card at the side/edge it leaves, or the hub):
-   Container -> right side, across, down to the main line
-   main line -> runs right under the quote badge line, then down into Freight's left side
-   Transport -> right side, out and down to the row, left, then down onto the main line
+   Container -> right side, across, down, then right into the diamond
+   Transport -> left side, left, down, then left into the diamond's right corner
    quote badge -> straight down through the diamond to the hub's top blob
    Scanning  -> top edge, up, then right into the hub's middle blob
    Freight   -> bottom edge, down, left, then up into the hub's bottom blob */
@@ -195,7 +193,7 @@
   --delay: 0.6s;
 }
 
-/* Container: right side, across, then down to the main line */
+/* Container: right side, across, down, then right into the diamond's left corner */
 .nvp-seg-c-d {
   left: calc(var(--cr) - 12px);
   top: var(--yct);
@@ -210,43 +208,33 @@
   --delay: 1.2s;
 }
 
-/* Main line: from the Container drop, right past the badge line, to the Transport drop */
 .nvp-seg-bus {
   left: var(--xc);
   top: var(--yw);
-  width: calc(var(--xt) - var(--xc) + 1px);
-  --dur: 3.4s;
+  width: calc(var(--cx) - var(--dh) - var(--xc));
   --delay: 1.8s;
 }
 
-/* Transport: from the main line up, right along the row, up the right line, left into Transport's right side */
-.nvp-seg-t-v {
+/* Transport: out of its left side, left, down, then left into the diamond's right corner */
+.nvp-seg-loop-h {
   left: var(--xt);
-  top: var(--yrow);
-  height: calc(var(--yw) - var(--yrow));
+  top: var(--ytm);
+  width: calc(var(--trl) - var(--xt) + 12px);
   --delay: 0.2s;
 }
 
-.nvp-seg-row {
-  left: var(--xt);
-  top: var(--yrow);
-  width: calc(var(--xl2) - var(--xt));
-  --dur: 3.4s;
-  --delay: 0.8s;
-}
-
 .nvp-seg-loop-v {
-  left: calc(var(--xl2) - 1px);
+  left: var(--xt);
   top: var(--ytm);
   height: calc(var(--yrow) - var(--ytm));
-  --delay: 1.6s;
+  --delay: 1s;
 }
 
-.nvp-seg-loop-h {
-  left: calc(var(--trr) - 12px);
-  top: var(--ytm);
-  width: calc(var(--g) + 12px);
-  --delay: 2.4s;
+.nvp-seg-row {
+  left: calc(var(--cx) + var(--dh));
+  top: var(--yrow);
+  width: calc(var(--xt) - var(--cx) - var(--dh) + 1px);
+  --delay: 1.8s;
 }
 
 /* Scanning: up from its top edge, then right into the hub's middle blob */
