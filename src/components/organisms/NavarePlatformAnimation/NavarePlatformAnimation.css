@@ -68,7 +68,7 @@
   --dh: calc(var(--ds) * 0.7071); /* half the diamond's diagonal: lines stop at its corners */
   --ql: var(--qs); /* how far the quote badge is lifted above its normal --gv distance: one badge diameter */
   /* card width: a fixed fallback; the fluid version below needs container query units */
-  --cw: 380px;
+  --cw: 405px;
   /* horizontal anchors, left to right */
   --hl: calc(var(--cw) + var(--g) * 2 + var(--xl)); /* hub left edge */
   --cl: calc(
@@ -85,7 +85,30 @@
   --ybus: calc(var(--yc) + var(--ch) + var(--gv)); /* main line: --gv under Container, --gv above Scanning */
   --yh: calc(var(--ybus) - var(--hh) * 0.161); /* hub top: its first (top) blob is level with the main line */
   --yb: calc(var(--yr) + var(--gv)); /* Freight top: --gv under the row, like every other card */
-  --ys: calc(var(--ybus) + var(--gv)); /* Scanning top: --gv below the main line */
+  --sgap: 40px; /* extra space between the Container card and the Scanning card */
+  --sl: -60px; /* Scanning left */
+  --ys: calc(var(--ybus) + var(--gv) + var(--sgap)); /* Scanning top: --gv below the main line, plus --sgap */
+  /* final card positions */
+  --h2: 173px; /* height of a card with a 2-line description */
+  --cll: calc(var(--cl) - 40px); /* Container left */
+  --ct: calc(var(--yc) - 5px); /* Container top */
+  --cr: calc(var(--cll) + var(--cw)); /* Container right edge */
+  --trl: calc(var(--tl) + 124px); /* Transport left */
+  --ft: calc(var(--yb) + 18px); /* Freight top */
+  /* line routing */
+  --yw: calc(var(--yh) - 59px); /* diamond row: both NavOne lines meet the diamond here */
+  --yct: calc(var(--ct) + var(--h2) / 2); /* Container side centre */
+  --ytm: calc(var(--h2) / 2); /* Transport side centre */
+  --xc: calc(var(--cr) + (var(--cx) - var(--cr)) / 2); /* Container drop, midway to the badge line */
+  --xt: calc(var(--cx) + 100px); /* Transport's line: down this column, left of the card */
+  --yrow: var(--yw); /* Transport's line meets the diamond's right corner on the same row */
+  --xs: calc(var(--sl) + 134px); /* Scanning line, up from its top edge */
+  --ym: calc(var(--ys) - var(--gl)); /* line above Scanning, into the hub's middle blob */
+  --xfb: calc(var(--fl) + var(--cw) / 2); /* Freight bottom line, from the card's centre */
+  --yfb: calc(var(--ft) + var(--h2)); /* Freight bottom edge */
+  --gl: 32px; /* gap between a card edge and the line beside it: Scanning's line above its card, Freight's line below its card */
+  --yu: calc(var(--yfb) + var(--gl)); /* line under Freight */
+  --xb: var(--cx); /* up the hub's centre line into the bottom blob */
 
   position: relative;
   width: var(--w);
@@ -96,7 +119,7 @@
 }
 
 /* Narrow desktop containers: slightly smaller logo, hub and text */
-@container (max-width: 1000px) {
+@container (max-width: 1050px) {
   .nvp-stage {
     --lw: 170px;
     --lh: 47px;
@@ -108,6 +131,7 @@
     --g: 22px;
     --xl: 28px;
     --tb: 32px;
+    --h2: 155px;
   }
 
   .nvp-stage .nvp-card-title {
@@ -121,10 +145,10 @@
 
 /* Card width follows the page width, up to a cap (browsers with container query
  units: Chrome/Edge 105+, Safari 16+, Firefox 110+). Older browsers keep the
- fixed 380px above. */
+ fixed 405px above. */
 @supports (width: 1cqw) {
   .nvp-stage {
-    --cw: clamp(300px, calc((100cqw - var(--hw) - var(--g) * 3 - var(--xl) - var(--tb)) / 2), 380px);
+    --cw: clamp(325px, calc((100cqw - var(--hw) - var(--g) * 3 - var(--xl) - var(--tb)) / 2), 405px);
   }
 }
 
@@ -146,91 +170,111 @@
   width: 1px;
 }
 
-/* Main line: leaves the left edge of the hub's first (top) blob, runs left to the
- trunk and drops to the Scanning card. */
-.nvp-seg-bus {
-  left: 0;
-  top: var(--ybus);
-  width: calc(var(--hl) + var(--hw) * 0.2565 + 5px); /* ends 5px inside the left edge of the hub's first (top) blob */
-  --dur: 3.4s;
-}
+/* Routing (every line meets a card at the side/edge it leaves, or the hub):
+   Container -> right side, across, down, then right into the diamond
+   Transport -> left side, left, down, then left into the diamond's right corner
+   quote badge -> straight down through the diamond to the hub's top blob
+   Scanning  -> top edge, up, then right into the hub's middle blob
+   Freight   -> bottom edge, down, left, then up into the hub's bottom blob */
 
-/* Container card: from the centre of its right side straight across to the diamond */
-.nvp-seg-c-d {
-  left: calc(var(--cl) + var(--cw) - 12px);
-  top: var(--yr);
-  width: calc(var(--cx) - var(--dh) - var(--cl) - var(--cw) + 12px);
-  --delay: 0.4s;
-}
-
-/* Left trunk (x = 0): main line down to the Scanning card, centre of its left side */
-.nvp-seg-trunk {
-  left: 0;
-  top: var(--ybus);
-  height: calc(var(--ys) + var(--ch) / 2 - var(--ybus));
-  --delay: 1s;
-  --dur: 3s;
-}
-
-.nvp-seg-s-h {
-  left: 0;
-  top: calc(var(--ys) + var(--ch) / 2);
-  width: calc(var(--g) + 12px);
-  --delay: 1.8s;
-}
-
-/* Diamond -> hub: straight down the centre of the hub's first blob, from the
- diamond's bottom corner to the blob's neck (15.4% down the artwork, the bottom
- of the notch between its two lobes) and not a pixel further */
-.nvp-seg-hub-v {
-  left: var(--cx);
-  top: calc(var(--yr) + var(--dh));
-  height: calc(var(--yh) + var(--hh) * 0.154 - var(--yr) - var(--dh));
-  --delay: 0.6s;
-}
-
-/* Row from the diamond's right corner: runs right to the right line, which goes up into Transport */
-.nvp-seg-row {
-  left: calc(var(--cx) + var(--dh));
-  top: var(--yr);
-  width: calc(var(--tl) + var(--cw) + var(--g) - var(--cx) - var(--dh));
-  --dur: 3.4s;
-  --delay: 0.2s;
-}
-
-/* Right line: --g beyond Transport's right edge, up from the row, then into the centre of Transport's right side */
-.nvp-seg-loop-v {
-  left: calc(var(--tl) + var(--cw) + var(--g) - 1px);
-  top: calc(var(--ch) / 2);
-  height: calc(var(--yr) - var(--ch) / 2);
-  --delay: 1.6s;
-}
-
-.nvp-seg-loop-h {
-  left: calc(var(--tl) + var(--cw) - 12px);
-  top: calc(var(--ch) / 2);
-  width: calc(var(--g) + 12px);
-  --delay: 2.4s;
-}
-
-/* Freight card: a straight line from the right edge of the hub's first (top) blob
- into the centre of Freight's left side. Freight sits --gv under the row, so its
- centre is exactly level with the main line to Scanning, which meets the same blob
- on its left edge: one straight line through the first blob. */
-.nvp-seg-b-hub {
-  left: calc(var(--hl) + var(--hw) * 0.995 - 5px);
-  top: var(--ybus);
-  width: calc(var(--fl) - var(--hl) - var(--hw) * 0.995 + 5px + 12px);
-  --delay: 2.4s;
-  --dur: 3s;
-}
-
-/* Diamond -> quote badge */
+/* quote badge -> diamond (on the main line) */
 .nvp-seg-q-v {
   left: var(--cx);
   top: calc(var(--yr) - var(--gv) - var(--ql));
-  height: calc(var(--gv) + var(--ql) - var(--dh));
+  height: calc(var(--yw) - var(--dh) - (var(--yr) - var(--gv) - var(--ql)));
   --delay: 2s;
+}
+
+/* diamond -> hub: straight down the centre of the hub's first blob, to its neck */
+.nvp-seg-hub-v {
+  left: var(--cx);
+  top: calc(var(--yw) + var(--dh));
+  height: calc(var(--yh) + var(--hh) * 0.154 - var(--yw) - var(--dh));
+  --delay: 0.6s;
+}
+
+/* Container: right side, across, down, then right into the diamond's left corner */
+.nvp-seg-c-d {
+  left: calc(var(--cr) - 12px);
+  top: var(--yct);
+  width: calc(var(--xc) - var(--cr) + 12px + 1px);
+  --delay: 0.4s;
+}
+
+.nvp-seg-c-v {
+  left: var(--xc);
+  top: var(--yct);
+  height: calc(var(--yw) - var(--yct));
+  --delay: 1.2s;
+}
+
+.nvp-seg-bus {
+  left: var(--xc);
+  top: var(--yw);
+  width: calc(var(--cx) - var(--dh) - var(--xc));
+  --delay: 1.8s;
+}
+
+/* Transport: out of its left side, left, down, then left into the diamond's right corner */
+.nvp-seg-loop-h {
+  left: var(--xt);
+  top: var(--ytm);
+  width: calc(var(--trl) - var(--xt) + 12px);
+  --delay: 0.2s;
+}
+
+.nvp-seg-loop-v {
+  left: var(--xt);
+  top: var(--ytm);
+  height: calc(var(--yrow) - var(--ytm));
+  --delay: 1s;
+}
+
+.nvp-seg-row {
+  left: calc(var(--cx) + var(--dh));
+  top: var(--yrow);
+  width: calc(var(--xt) - var(--cx) - var(--dh) + 1px);
+  --delay: 1.8s;
+}
+
+/* Scanning: up from its top edge, then right into the hub's middle blob */
+.nvp-seg-s-v {
+  left: var(--xs);
+  top: var(--ym);
+  height: calc(var(--ys) - var(--ym) + 12px);
+  --delay: 1s;
+  --dur: 2s;
+}
+
+.nvp-seg-s-h {
+  left: var(--xs);
+  top: var(--ym);
+  width: calc(var(--hl) + 6px - var(--xs));
+  --delay: 1.8s;
+  --dur: 3s;
+}
+
+/* Freight (bottom): out of its bottom edge, left under the hub, up into the bottom blob */
+.nvp-seg-fb-v1 {
+  left: var(--xfb);
+  top: calc(var(--yfb) - 12px);
+  height: calc(var(--yu) - var(--yfb) + 12px);
+  --delay: 2.4s;
+}
+
+.nvp-seg-fb-h {
+  left: var(--xb);
+  top: var(--yu);
+  width: calc(var(--xfb) - var(--xb) + 1px);
+  --delay: 3s;
+  --dur: 3s;
+}
+
+.nvp-seg-fb-v2 {
+  left: var(--xb);
+  top: calc(var(--yh) + var(--hh) - 6px);
+  height: calc(var(--yu) - var(--yh) - var(--hh) + 6px);
+  --delay: 3.8s;
 }
 
 /* travelling dot: always ends at the segment's end, i.e. at a junction */
@@ -329,7 +373,7 @@
   position: absolute;
   z-index: 1;
   left: calc(var(--cx) - var(--ds) / 2);
-  top: calc(var(--yr) - var(--ds) / 2);
+  top: calc(var(--yw) - var(--ds) / 2);
   width: var(--ds);
   height: var(--ds);
   background: #0d3127;
@@ -426,7 +470,7 @@
   font-size: 16px;
   line-height: 1.3;
   letter-spacing: -0.005em;
-  text-wrap: balance; /* even line lengths if the title wraps */
+  /* text-wrap: pretty; */
 }
 
 .nvp-card-desc {
@@ -434,7 +478,7 @@
   line-height: 1.55;
   color: #97a49c;
   text-align: left;
-  text-wrap: balance; /* even line lengths: a tidy block without stretched word gaps */
+  text-wrap: pretty; /* lines fill the card width; avoids a lone word on the last line */
 }
 
 .nvp-card:hover .nvp-card-inner,
@@ -450,23 +494,23 @@
 
 /* Positions */
 .nvp-card-container {
-  left: var(--cl);
-  top: var(--yc);
+  left: var(--cll);
+  top: var(--ct);
 }
 
 .nvp-card-transport {
-  left: var(--tl);
+  left: var(--trl);
   top: 0;
 }
 
 .nvp-card-navscan {
-  left: var(--g);
+  left: var(--sl);
   top: var(--ys);
 }
 
 .nvp-card-navbridge {
   left: var(--fl);
-  top: var(--yb);
+  top: var(--ft);
 }
 
 @media (prefers-reduced-motion: reduce) {
