@@ -68,7 +68,7 @@
   --dh: calc(var(--ds) * 0.7071); /* half the diamond's diagonal: lines stop at its corners */
   --ql: var(--qs); /* how far the quote badge is lifted above its normal --gv distance: one badge diameter */
   /* card width: a fixed fallback; the fluid version below needs container query units */
-  --cw: 380px;
+  --cw: 405px;
   /* horizontal anchors, left to right */
   --hl: calc(var(--cw) + var(--g) * 2 + var(--xl)); /* hub left edge */
   --cl: calc(
@@ -96,7 +96,7 @@
 }
 
 /* Narrow desktop containers: slightly smaller logo, hub and text */
-@container (max-width: 1000px) {
+@container (max-width: 1050px) {
   .nvp-stage {
     --lw: 170px;
     --lh: 47px;
@@ -121,10 +121,10 @@
 
 /* Card width follows the page width, up to a cap (browsers with container query
  units: Chrome/Edge 105+, Safari 16+, Firefox 110+). Older browsers keep the
- fixed 380px above. */
+ fixed 405px above. */
 @supports (width: 1cqw) {
   .nvp-stage {
-    --cw: clamp(300px, calc((100cqw - var(--hw) - var(--g) * 3 - var(--xl) - var(--tb)) / 2), 380px);
+    --cw: clamp(325px, calc((100cqw - var(--hw) - var(--g) * 3 - var(--xl) - var(--tb)) / 2), 405px);
   }
 }
 
@@ -426,7 +426,7 @@
   font-size: 16px;
   line-height: 1.3;
   letter-spacing: -0.005em;
-  text-wrap: balance; /* even line lengths if the title wraps */
+  /* text-wrap: pretty; */
 }
 
 .nvp-card-desc {
@@ -434,7 +434,7 @@
   line-height: 1.55;
   color: #97a49c;
   text-align: left;
-  text-wrap: balance; /* even line lengths: a tidy block without stretched word gaps */
+  text-wrap: pretty; /* lines fill the card width; avoids a lone word on the last line */
 }
 
 .nvp-card:hover .nvp-card-inner,
