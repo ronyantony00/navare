@@ -10,16 +10,20 @@ interface NavarePlatformAnimationProps {
 // Circuit lines are plain CSS segments laid out in NavarePlatformAnimation.css.
 // `flow` adds a travelling dot, `rev` runs it against the segment direction.
 const segments = [
-  'nvp-seg-bus nvp-h nvp-flow',
-  'nvp-seg-c-d nvp-h nvp-flow',
-  'nvp-seg-trunk nvp-v nvp-flow nvp-rev',
-  'nvp-seg-s-h nvp-h nvp-flow nvp-rev',
+  'nvp-seg-q-v nvp-v nvp-flow nvp-rev',
   'nvp-seg-hub-v nvp-v nvp-flow nvp-rev',
+  'nvp-seg-c-d nvp-h nvp-flow',
+  'nvp-seg-c-v nvp-v nvp-flow',
+  'nvp-seg-bus nvp-h nvp-flow',
+  'nvp-seg-t-v nvp-v nvp-flow nvp-rev',
   'nvp-seg-row nvp-h nvp-flow',
   'nvp-seg-loop-v nvp-v nvp-flow nvp-rev',
   'nvp-seg-loop-h nvp-h nvp-flow nvp-rev',
-  'nvp-seg-b-hub nvp-h nvp-flow',
-  'nvp-seg-q-v nvp-v nvp-flow nvp-rev',
+  'nvp-seg-s-v nvp-v nvp-flow nvp-rev',
+  'nvp-seg-s-h nvp-h nvp-flow',
+  'nvp-seg-fb-v1 nvp-v nvp-flow nvp-rev',
+  'nvp-seg-fb-h nvp-h nvp-flow',
+  'nvp-seg-fb-v2 nvp-v nvp-flow',
 ];
 
 export default function NavarePlatformAnimation({ solutionSectionCard }: NavarePlatformAnimationProps) {
