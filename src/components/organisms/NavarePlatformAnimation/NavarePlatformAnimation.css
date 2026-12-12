@@ -96,11 +96,11 @@
   --trl: calc(var(--tl) + 124px); /* Transport left */
   --ft: calc(var(--yb) + 18px); /* Freight top */
   /* line routing */
-  --yw: calc(var(--yh) - 59px); /* diamond row: both NavOne lines meet the diamond here */
+  --yw: calc(var(--yh) - 79px); /* diamond row: both NavOne lines meet the diamond here */
   --yct: calc(var(--ct) + var(--h2) / 2); /* Container side centre */
   --ytm: calc(var(--h2) / 2); /* Transport side centre */
   --xc: calc(var(--cr) + (var(--cx) - var(--cr)) / 2); /* Container drop, midway to the badge line */
-  --xt: calc(var(--cx) + 100px); /* Transport's line: down this column, left of the card */
+  --xt: calc(var(--cx) + 64px); /* Transport's line: down this column, left of the card */
   --yrow: var(--yw); /* Transport's line meets the diamond's right corner on the same row */
   --xs: calc(var(--sl) + 134px); /* Scanning line, up from its top edge */
   --ym: calc(var(--ys) - var(--gl)); /* line above Scanning, into the hub's middle blob */
