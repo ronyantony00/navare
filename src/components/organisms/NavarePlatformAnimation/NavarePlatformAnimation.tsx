@@ -1,4 +1,6 @@
+'use client';
 import type { SolutionCard } from '@/components/molecules/LandingPageServiceSection/LandingPageServiceSection';
+import { useEffect, useRef } from 'react';
 import NavarePlatformCard from '@/components/molecules/NavarePlatformCard/NavarePlatformCard';
 import { buildPlatformCards } from '@/components/organisms/NavarePlatformAnimation/buildPlatformCards';
 import './NavarePlatformAnimation.css';
@@ -8,29 +10,182 @@ interface NavarePlatformAnimationProps {
 }
 
 // Circuit lines are plain CSS segments laid out in NavarePlatformAnimation.css.
-// `flow` adds a travelling dot, `rev` runs it against the segment direction.
 const segments = [
-  'nvp-seg-q-v nvp-v nvp-flow nvp-rev',
-  'nvp-seg-hub-v nvp-v nvp-flow nvp-rev',
-  'nvp-seg-c-d nvp-h nvp-flow',
-  'nvp-seg-c-v nvp-v nvp-flow',
-  'nvp-seg-bus nvp-h nvp-flow',
-  'nvp-seg-loop-h nvp-h nvp-flow nvp-rev',
-  'nvp-seg-loop-v nvp-v nvp-flow',
-  'nvp-seg-row nvp-h nvp-flow nvp-rev',
-  'nvp-seg-s-v nvp-v nvp-flow nvp-rev',
-  'nvp-seg-s-h nvp-h nvp-flow',
-  'nvp-seg-fb-v1 nvp-v nvp-flow nvp-rev',
-  'nvp-seg-fb-h nvp-h nvp-flow',
-  'nvp-seg-fb-v2 nvp-v nvp-flow',
+  'nvp-seg-q-v nvp-v',
+  'nvp-seg-hub-v nvp-v',
+  'nvp-seg-c-d nvp-h',
+  'nvp-seg-c-v nvp-v',
+  'nvp-seg-bus nvp-h',
+  'nvp-seg-loop-h nvp-h',
+  'nvp-seg-loop-v nvp-v',
+  'nvp-seg-row nvp-h',
+  'nvp-seg-s-v nvp-v',
+  'nvp-seg-s-h nvp-h',
+  'nvp-seg-fb-v1 nvp-v',
+  'nvp-seg-fb-h nvp-h',
+  'nvp-seg-fb-v2 nvp-v',
 ];
+
+// Travelling dots. Each route is the ordered list of line pieces a dot runs along, with the
+// direction it travels on each piece: `rev` means against the piece's drawn direction
+// (right to left for a horizontal piece, bottom to top for a vertical one).
+// A dot follows its whole route at one steady speed, hands over from one piece to the next
+// at the corner, and fades in at the start and out at the end of the route.
+interface RoutePiece {
+  cls: string;
+  rev?: boolean;
+}
+const routes: { start: number; pieces: RoutePiece[] }[] = [
+  // Transport -> diamond
+  { start: 0, pieces: [{ cls: 'loop-h', rev: true }, { cls: 'loop-v' }, { cls: 'row', rev: true }] },
+  // Container -> diamond
+  { start: 0.5, pieces: [{ cls: 'c-d' }, { cls: 'c-v' }, { cls: 'bus' }] },
+  // Scanning -> hub
+  { start: 1, pieces: [{ cls: 's-v', rev: true }, { cls: 's-h' }] },
+  // hub -> Freight (runs the other way, from the hub out to the card)
+  { start: 1.5, pieces: [{ cls: 'fb-v2' }, { cls: 'fb-h' }, { cls: 'fb-v1', rev: true }] },
+  // hub -> quote badge
+  { start: 2, pieces: [{ cls: 'hub-v', rev: true }, { cls: 'q-v', rev: true }] },
+];
+
+const DOT_SIZE = 5; // px, matches .nvp-dot
+const SPEED = 40; // px per second along a route
+const FADE = 0.2; // seconds to fade in at the start and out at the end of a route
+const DOT_GAP = 3; // seconds between one dot and the next on a route: a steady, endless stream
+
+function startDotAnimations(stage: HTMLElement) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return () => {};
+  }
+
+  const planned = routes.map((route) => {
+    let distance = 0;
+    const pieces = route.pieces.map((piece) => {
+      const el = stage.querySelector<HTMLElement>(`.nvp-seg-${piece.cls}`);
+      const horizontal = !!el?.classList.contains('nvp-h');
+      const length = el ? (horizontal ? el.offsetWidth : el.offsetHeight) : 0;
+      const entry = { el, horizontal, length, rev: !!piece.rev, from: distance };
+      distance += length;
+      return entry;
+    });
+    return { start: route.start, pieces, duration: distance / SPEED };
+  });
+
+  // Routes that merge onto the same piece (the line from the diamond down to the hub) are spread
+  // evenly over one DOT_GAP, so the dots that share that piece are equally spaced, not bunched.
+  const merged = planned.filter(r => r.pieces.some(p => p.el?.classList.contains('nvp-seg-hub-v')));
+  merged.forEach((route, slot) => {
+    const reach = (route.pieces.find(p => p.el?.classList.contains('nvp-seg-hub-v'))?.from ?? 0) / SPEED;
+    const offset = (slot * DOT_GAP) / merged.length - reach;
+    route.start = ((offset % DOT_GAP) + DOT_GAP) % DOT_GAP;
+  });
+
+  // One loop is a whole number of gaps long and at least as long as the longest route, so a
+  // route emits a dot every DOT_GAP seconds with no break when the loop restarts: a dot still
+  // on its way when the loop ends simply carries on at the start of the next one.
+  const gaps = Math.ceil(Math.max(...planned.map(r => r.duration)) / DOT_GAP);
+  const cycle = gaps * DOT_GAP;
+  const dots: HTMLElement[] = [];
+  const animations: Animation[] = [];
+
+  for (const route of planned) {
+    for (let n = 0; n < gaps; n++) {
+      const begin = route.start + n * DOT_GAP; // when this dot leaves the card
+      const routeEnd = begin + route.duration;
+      const opacityAt = (u: number) =>
+        Math.max(0, Math.min(1, (u - begin) / FADE, (routeEnd - u) / FADE));
+
+      for (const piece of route.pieces) {
+        if (!piece.el || piece.length <= DOT_SIZE) {
+          continue;
+        }
+
+        const travel = piece.length - DOT_SIZE;
+        const t0 = begin + piece.from / SPEED; // when the dot enters this piece
+        const t1 = t0 + piece.length / SPEED; // when it leaves
+        const posAt = (u: number) => {
+          const f = Math.max(0, Math.min(1, (u - t0) / (t1 - t0)));
+          return travel * (piece.rev ? 1 - f : f);
+        };
+        const move = (u: number) =>
+          `translate${piece.horizontal ? 'X' : 'Y'}(${posAt(u)}px)`;
+
+        // the time on this piece, cut where it crosses the end of a loop
+        const frames: { offset: number; opacity: number; transform: string }[] = [];
+        const frame = (u: number, loops: number, opacity: number) => ({
+          offset: (u - loops * cycle) / cycle,
+          opacity,
+          transform: move(u),
+        });
+        const first = Math.floor(t0 / cycle);
+        const last = Math.floor((t1 - 1e-9) / cycle);
+        for (let loops = first; loops <= last; loops++) {
+          const ua = Math.max(t0, loops * cycle);
+          const ub = Math.min(t1, (loops + 1) * cycle);
+          const inside = [ua, t0 + FADE, t1 - FADE, ub].filter(u => u >= ua && u <= ub);
+          frames.push(
+            frame(ua, loops, 0),
+            ...inside.map(u => frame(u, loops, opacityAt(u))),
+            frame(ub, loops, 0),
+          );
+        }
+
+        const dot = document.createElement('i');
+        dot.className = 'nvp-dot';
+        piece.el.appendChild(dot);
+        dots.push(dot);
+
+        animations.push(
+          dot.animate(
+            [
+              { offset: 0, opacity: 0, transform: move(t0) },
+              ...frames,
+              { offset: 1, opacity: 0, transform: move(t1) },
+            ].sort((x, y) => x.offset - y.offset),
+            { duration: cycle * 1000, iterations: Infinity, easing: 'linear' },
+          ),
+        );
+      }
+    }
+  }
+
+  return () => {
+    animations.forEach(animation => animation.cancel());
+    dots.forEach(dot => dot.remove());
+  };
+}
 
 export default function NavarePlatformAnimation({ solutionSectionCard }: NavarePlatformAnimationProps) {
   const cards = buildPlatformCards(solutionSectionCard);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  // Build the dots once the lines are laid out, and again whenever the diagram is resized
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) {
+      return undefined;
+    }
+
+    let stop = startDotAnimations(stage);
+    let lastWidth = stage.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (stage.offsetWidth !== lastWidth) {
+        lastWidth = stage.offsetWidth;
+        stop();
+        stop = startDotAnimations(stage);
+      }
+    });
+    observer.observe(stage);
+
+    return () => {
+      observer.disconnect();
+      stop();
+    };
+  }, []);
 
   return (
     <div className="nvp">
-      <div aria-label="Navare platform products" className="nvp-stage" role="group">
+      <div aria-label="Navare platform products" className="nvp-stage" ref={stageRef} role="group">
         {segments.map(cls => (
           <span aria-hidden="true" className={`nvp-seg ${cls}`} key={cls} />
         ))}

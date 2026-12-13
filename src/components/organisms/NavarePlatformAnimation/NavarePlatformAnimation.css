@@ -158,8 +158,6 @@
   z-index: 0;
   background: var(--line);
   pointer-events: none;
-  --dur: 2.4s;
-  --delay: 0s;
 }
 
 .nvp-seg.nvp-h {
@@ -182,7 +180,6 @@
   left: var(--cx);
   top: calc(var(--yr) - var(--gv) - var(--ql));
   height: calc(var(--yw) - var(--dh) - (var(--yr) - var(--gv) - var(--ql)));
-  --delay: 2s;
 }
 
 /* diamond -> hub: straight down the centre of the hub's first blob, to its neck */
@@ -190,7 +187,6 @@
   left: var(--cx);
   top: calc(var(--yw) + var(--dh));
   height: calc(var(--yh) + var(--hh) * 0.154 - var(--yw) - var(--dh));
-  --delay: 0.6s;
 }
 
 /* Container: right side, across, down, then right into the diamond's left corner */
@@ -198,21 +194,18 @@
   left: calc(var(--cr) - 12px);
   top: var(--yct);
   width: calc(var(--xc) - var(--cr) + 12px + 1px);
-  --delay: 0.4s;
 }
 
 .nvp-seg-c-v {
   left: var(--xc);
   top: var(--yct);
   height: calc(var(--yw) - var(--yct));
-  --delay: 1.2s;
 }
 
 .nvp-seg-bus {
   left: var(--xc);
   top: var(--yw);
   width: calc(var(--cx) - var(--dh) - var(--xc));
-  --delay: 1.8s;
 }
 
 /* Transport: out of its left side, left, down, then left into the diamond's right corner */
@@ -220,21 +213,18 @@
   left: var(--xt);
   top: var(--ytm);
   width: calc(var(--trl) - var(--xt) + 12px);
-  --delay: 0.2s;
 }
 
 .nvp-seg-loop-v {
   left: var(--xt);
   top: var(--ytm);
   height: calc(var(--yrow) - var(--ytm));
-  --delay: 1s;
 }
 
 .nvp-seg-row {
   left: calc(var(--cx) + var(--dh));
   top: var(--yrow);
   width: calc(var(--xt) - var(--cx) - var(--dh) + 1px);
-  --delay: 1.8s;
 }
 
 /* Scanning: up from its top edge, then right into the hub's middle blob */
@@ -242,16 +232,12 @@
   left: var(--xs);
   top: var(--ym);
   height: calc(var(--ys) - var(--ym) + 12px);
-  --delay: 1s;
-  --dur: 2s;
 }
 
 .nvp-seg-s-h {
   left: var(--xs);
   top: var(--ym);
   width: calc(var(--hl) + 6px - var(--xs));
-  --delay: 1.8s;
-  --dur: 3s;
 }
 
 /* Freight (bottom): out of its bottom edge, left under the hub, up into the bottom blob */
@@ -259,114 +245,41 @@
   left: var(--xfb);
   top: calc(var(--yfb) - 12px);
   height: calc(var(--yu) - var(--yfb) + 12px);
-  --delay: 2.4s;
 }
 
 .nvp-seg-fb-h {
   left: var(--xb);
   top: var(--yu);
   width: calc(var(--xfb) - var(--xb) + 1px);
-  --delay: 3s;
-  --dur: 3s;
 }
 
 .nvp-seg-fb-v2 {
   left: var(--xb);
   top: calc(var(--yh) + var(--hh) - 6px);
   height: calc(var(--yu) - var(--yh) - var(--hh) + 6px);
-  --delay: 3.8s;
 }
 
-/* travelling dot: always ends at the segment's end, i.e. at a junction */
-.nvp-seg.nvp-flow::after {
-  content: '';
+/* Travelling dot. The dots are created by NavarePlatformAnimation.tsx, one per line piece a
+ route runs along, and animated with the Web Animations API so that a dot follows its whole
+ route at one steady speed. */
+.nvp-dot {
   position: absolute;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--border-hover);
   opacity: 0;
-  animation: var(--dur) linear var(--delay) infinite;
+  pointer-events: none;
 }
 
-.nvp-seg.nvp-h.nvp-flow::after {
+.nvp-seg.nvp-h > .nvp-dot {
   top: -2px;
   left: 0;
-  animation-name: nvp-flow-x;
 }
 
-.nvp-seg.nvp-v.nvp-flow::after {
-  left: -2px;
+.nvp-seg.nvp-v > .nvp-dot {
   top: 0;
-  animation-name: nvp-flow-y;
-}
-
-.nvp-seg.nvp-h.nvp-flow.nvp-rev::after {
-  animation-name: nvp-flow-x-rev;
-}
-
-.nvp-seg.nvp-v.nvp-flow.nvp-rev::after {
-  animation-name: nvp-flow-y-rev;
-}
-
-@keyframes nvp-flow-x {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    left: calc(100% - 5px);
-    opacity: 0;
-  }
-}
-
-@keyframes nvp-flow-x-rev {
-  0% {
-    left: calc(100% - 5px);
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    left: 0;
-    opacity: 0;
-  }
-}
-
-@keyframes nvp-flow-y {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    top: calc(100% - 5px);
-    opacity: 0;
-  }
-}
-
-@keyframes nvp-flow-y-rev {
-  0% {
-    top: calc(100% - 5px);
-    opacity: 0;
-  }
-  10%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    top: 0;
-    opacity: 0;
-  }
+  left: -2px;
 }
 
 .nvp-diamond {
@@ -514,11 +427,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nvp-seg.nvp-flow::after {
-    animation: none;
-    opacity: 0;
-  }
-
   .nvp-card-inner,
   .nvp-card-inner::before {
     transition-duration: 0.001ms;
